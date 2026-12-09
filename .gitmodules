@@ -1,0 +1,3 @@
+[submodule ".context/openprocurement.api"]
+	path = .context/openprocurement.api
+	url = https://github.com/ProzorroUKR/openprocurement.api.git
