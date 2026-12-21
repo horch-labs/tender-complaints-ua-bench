@@ -32,6 +32,15 @@ Cutoff modes:
 - `review` (default): state of the tender at `complaint.reviewDate` (AMCU hearing), including buyer explanations.
 - `submitted`: state of the tender at `complaint.dateSubmitted` (when the complaint was filed).
 
+## How Tasks Are Formed
+
+Each task corresponds to a single finalized AMCU complaint (`type == "complaint"` with status `satisfied`, `declined`, `invalid`, `mistaken`, or `stopped`) found on a tender, award, qualification, or cancellation:
+
+1. **Temporal Cutoff:** Every event and file is filtered strictly against a cutoff timestamp (`reviewDate` for the AMCU hearing, or `dateSubmitted` for filing time) to prevent future-information leakage.
+2. **State Reconstruction:** Tender details, criteria, Q&A, bids, awards, prior complaints, and review posts are rendered into `case.md` as they existed at the cutoff. If an award's status changed after the cutoff (e.g., cancelled following a satisfied complaint), its pre-cutoff status is reconstructed from its qualification flags.
+3. **Document Filtering:** Only non-signature files (`.p7s` excluded) published before the cutoff are included in `documents.jsonl` and exposed to the agent.
+4. **Ground Truth Isolation:** The final verdict, decision metadata, and AMCU decision PDFs (`author == "aboveThresholdReviewers"`) are separated into `label.json` and withheld from the agent.
+
 ## Output Layout
 
 ```text
@@ -46,7 +55,3 @@ bench/<tenderID>/
     ├── documents.jsonl   # Filtered manifest of documents published before cutoff
     └── label.json        # Ground truth (verdict, metadata, AMCU decision PDFs)
 ```
-
-## Status
-
-Early stage. The tender fetcher and leakage-safe task builder are implemented; dataset-wide collection and the evaluation harness are next.
